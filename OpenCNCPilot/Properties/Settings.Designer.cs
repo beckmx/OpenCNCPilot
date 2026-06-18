@@ -970,5 +970,17 @@ namespace OpenCNCPilot.Properties {
                 this["GCodeRotation"] = value;
             }
         }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("320")]
+        public double StreamImageWidth {
+            get {
+                return ((double)(this["StreamImageWidth"]));
+            }
+            set {
+                this["StreamImageWidth"] = value;
+            }
+        }
     }
 }

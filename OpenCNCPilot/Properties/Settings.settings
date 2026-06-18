@@ -240,5 +240,8 @@ G92Z0;</Value>
     <Setting Name="GCodeRotation" Type="System.Int32" Scope="User">
       <Value Profile="(Default)">0</Value>
     </Setting>
+    <Setting Name="StreamImageWidth" Type="System.Double" Scope="User">
+      <Value Profile="(Default)">320</Value>
+    </Setting>
   </Settings>
 </SettingsFile>

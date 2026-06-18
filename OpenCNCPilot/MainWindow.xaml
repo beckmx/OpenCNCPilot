@@ -438,7 +438,15 @@
                                 <Button Name="ButtonStartStream" Content="Start Stream" Click="StartStream_Click" Margin="5"/>
                                 <Button Name="ButtonStopStream" Content="Stop Stream" Click="StopStream_Click" Margin="5" IsEnabled="False"/>
                             </StackPanel>
-                            <Image x:Name="VideoStream" Width="640" Height="480"/>
+                            <StackPanel Orientation="Horizontal" Margin="5,2,5,0">
+                                <TextBlock Text="Stream size" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                <Slider Name="SliderStreamSize" Width="160" Minimum="160" Maximum="640"
+                                        VerticalAlignment="Center" TickFrequency="40" IsSnapToTickEnabled="True"
+                                        Value="{util:SettingBinding StreamImageWidth}"
+                                        ToolTip="Resize the live stream view"/>
+                            </StackPanel>
+                            <Image x:Name="VideoStream" HorizontalAlignment="Left" Stretch="Uniform"
+                                   Width="{util:SettingBinding StreamImageWidth}"/>
                             <Button Name="ButtonRecordTimelapse" Content="Record Timelapse" Click="StartTimelapse_Click" Margin="5"/>
                             <Button Name="ButtonStopRecording" Content="Stop Recording" Click="StopTimelapse_Click" Margin="5" Visibility="Collapsed"/>
 
