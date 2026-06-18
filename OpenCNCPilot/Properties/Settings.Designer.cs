@@ -349,7 +349,7 @@ namespace OpenCNCPilot.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("10")]
+        [global::System.Configuration.DefaultSettingValueAttribute("30")]
         public double ConsoleFadeTime {
             get {
                 return ((double)(this["ConsoleFadeTime"]));
@@ -637,19 +637,7 @@ namespace OpenCNCPilot.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("50;-150;250;-50;150;-250")]
-        public string ViewPortPos {
-            get {
-                return ((string)(this["ViewPortPos"]));
-            }
-            set {
-                this["ViewPortPos"] = value;
-            }
-        }
-        
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("192.168.1.101")]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
         public string EthernetIP {
             get {
                 return ((string)(this["EthernetIP"]));
@@ -800,6 +788,198 @@ namespace OpenCNCPilot.Properties {
             }
             set {
                 this["SlicerExpanderOpen"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("50;-150;250;-50;150;-250;0;0;1")]
+        public string ViewPortPos {
+            get {
+                return ((string)(this["ViewPortPos"]));
+            }
+            set {
+                this["ViewPortPos"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public string ShowCameraInfo {
+            get {
+                return ((string)(this["ShowCameraInfo"]));
+            }
+            set {
+                this["ShowCameraInfo"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public string ShowViewCube {
+            get {
+                return ((string)(this["ShowViewCube"]));
+            }
+            set {
+                this["ShowViewCube"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("COM4")]
+        public string JoystickPort {
+            get {
+                return ((string)(this["JoystickPort"]));
+            }
+            set {
+                this["JoystickPort"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("115200")]
+        public int JoystickBaudrate {
+            get {
+                return ((int)(this["JoystickBaudrate"]));
+            }
+            set {
+                this["JoystickBaudrate"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0.1")]
+        public double JoystickDt {
+            get {
+                return ((double)(this["JoystickDt"]));
+            }
+            set {
+                this["JoystickDt"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("2000")]
+        public double JoystickMaxFeedX {
+            get {
+                return ((double)(this["JoystickMaxFeedX"]));
+            }
+            set {
+                this["JoystickMaxFeedX"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("2000")]
+        public double JoystickMaxFeedY {
+            get {
+                return ((double)(this["JoystickMaxFeedY"]));
+            }
+            set {
+                this["JoystickMaxFeedY"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("600")]
+        public double JoystickMaxFeedZ {
+            get {
+                return ((double)(this["JoystickMaxFeedZ"]));
+            }
+            set {
+                this["JoystickMaxFeedZ"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool GCodeIncludeSpindleOnOff {
+            get {
+                return ((bool)(this["GCodeIncludeSpindleOnOff"]));
+            }
+            set {
+                this["GCodeIncludeSpindleOnOff"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool GCodeIncludeToolChange {
+            get {
+                return ((bool)(this["GCodeIncludeToolChange"]));
+            }
+            set {
+                this["GCodeIncludeToolChange"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool GCodeFilterZeroMoves {
+            get {
+                return ((bool)(this["GCodeFilterZeroMoves"]));
+            }
+            set {
+                this["GCodeFilterZeroMoves"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool MeasureExpanderOpen {
+            get {
+                return ((bool)(this["MeasureExpanderOpen"]));
+            }
+            set {
+                this["MeasureExpanderOpen"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0.5")]
+        public double MarkerSize {
+            get {
+                return ((double)(this["MarkerSize"]));
+            }
+            set {
+                this["MarkerSize"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public int GCodeRotation {
+            get {
+                return ((int)(this["GCodeRotation"]));
+            }
+            set {
+                this["GCodeRotation"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("320")]
+        public double StreamImageWidth {
+            get {
+                return ((double)(this["StreamImageWidth"]));
+            }
+            set {
+                this["StreamImageWidth"] = value;
             }
         }
     }
