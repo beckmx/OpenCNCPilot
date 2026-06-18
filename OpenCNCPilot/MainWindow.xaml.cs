@@ -65,6 +65,10 @@ namespace OpenCNCPilot
             timelapseTimer.Interval = TimeSpan.FromSeconds(5);
             timelapseTimer.Tick += CaptureFrame;
             timelapseTimer.Start();
+
+            // only show "Stop Recording" once a recording is actually running
+            ButtonStopRecording.Visibility = Visibility.Visible;
+            ButtonRecordTimelapse.IsEnabled = false;
         }
 
         private int frameCounter = 0; // Add this as a class-level variable
@@ -93,6 +97,10 @@ namespace OpenCNCPilot
             if (!isRecording) return;
             isRecording = false;
             timelapseTimer?.Stop();
+
+            ButtonStopRecording.Visibility = Visibility.Collapsed;
+            ButtonRecordTimelapse.IsEnabled = true;
+
             string ffmpegPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "FFmpeg", "ffmpeg.exe");
 
             // Generate video using FFmpeg
@@ -121,8 +129,8 @@ namespace OpenCNCPilot
 			InitializeComponent();
 
 
-            UrlInput.Text = Properties.Settings.Default.StreamURL;
-            Console.WriteLine("Saved URL: " + Properties.Settings.Default.StreamURL);
+            // UrlInput is two-way bound to Settings.StreamURL (see XAML): the last used
+            // address loads automatically and persists as it changes.
             openFileDialogGCode.FileOk += OpenFileDialogGCode_FileOk;
 			saveFileDialogGCode.FileOk += SaveFileDialogGCode_FileOk;
 			openFileDialogHeightMap.FileOk += OpenFileDialogHeightMap_FileOk;
@@ -198,6 +206,18 @@ namespace OpenCNCPilot
             stream = new MJPEGStream(url);
             stream.NewFrame += Stream_NewFrame;
             stream.Start();
+
+            ButtonStartStream.IsEnabled = false;
+            ButtonStopStream.IsEnabled = true;
+        }
+
+        private void StopStream_Click(object sender, RoutedEventArgs e)
+        {
+            StopStream();
+            VideoStream.Source = null;
+
+            ButtonStartStream.IsEnabled = true;
+            ButtonStopStream.IsEnabled = false;
         }
 
         private void Stream_NewFrame(object sender, NewFrameEventArgs eventArgs)
@@ -216,7 +236,9 @@ namespace OpenCNCPilot
                     bitmap.EndInit();
                     bitmap.Freeze(); // Avoid cross-thread issues
 
-                    Dispatcher.Invoke(() => VideoStream.Source = bitmap);
+                    // BeginInvoke (async) so the camera worker thread never blocks waiting on the
+                    // UI thread – a synchronous Invoke here deadlocks against StopStream/WaitForStop.
+                    Dispatcher.BeginInvoke(new Action(() => VideoStream.Source = bitmap));
                 }
             }
             catch (Exception ex)
@@ -228,12 +250,24 @@ namespace OpenCNCPilot
 
         private void StopStream()
         {
-            if (stream != null)
+            var s = stream;
+            if (s == null)
+                return;
+
+            stream = null;
+            s.NewFrame -= Stream_NewFrame;   // no more frames -> no more Dispatcher calls
+
+            // Stop and wait off the UI thread: the worker may be blocked on a socket read,
+            // so WaitForStop() could hang. Blocking the UI here is what froze the app.
+            System.Threading.Tasks.Task.Run(() =>
             {
-                stream.SignalToStop();
-                stream.WaitForStop();
-                stream = null;
-            }
+                try
+                {
+                    s.SignalToStop();
+                    s.WaitForStop();
+                }
+                catch { /* stream already gone */ }
+            });
         }
 
         protected override void OnClosed(EventArgs e)
@@ -401,7 +435,7 @@ namespace OpenCNCPilot
 		{
 			if (e.Key == System.Windows.Input.Key.Space)
 			{
-				machine.FeedHold();
+				FeedHoldWithSpindle();
 				e.Handled = true;
 			}
 		}

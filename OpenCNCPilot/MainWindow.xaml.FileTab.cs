@@ -87,14 +87,41 @@ namespace OpenCNCPilot
 			CurrentFileName = "";
 		}
 
-		private void ButtonFileStart_Click(object sender, RoutedEventArgs e)
+		private async void ButtonFileStart_Click(object sender, RoutedEventArgs e)
 		{
+			// Optionally turn the spindle on and give it time to spin up before
+			// motion starts. SendLine only works in Manual mode, which is the
+			// mode the machine is in both before an initial start and after a pause.
+			if (Properties.Settings.Default.SpindleControlOnPause
+				&& machine.Connected
+				&& machine.Mode == Machine.OperatingMode.Manual)
+			{
+				machine.SendLine("M3");
+
+				double warmup = Properties.Settings.Default.SpindleWarmupSeconds;
+				if (warmup > 0)
+					await System.Threading.Tasks.Task.Delay(TimeSpan.FromSeconds(warmup));
+
+				// the user (or another action) may have changed state while we waited
+				if (machine.Mode != Machine.OperatingMode.Manual)
+					return;
+			}
+
 			machine.FileStart();
 		}
 
 		private void ButtonFilePause_Click(object sender, RoutedEventArgs e)
 		{
+			// FilePause switches the machine back to Manual mode, so SendLine is
+			// allowed afterwards and the spindle can be stopped while paused.
 			machine.FilePause();
+
+			if (Properties.Settings.Default.SpindleControlOnPause
+				&& machine.Connected
+				&& machine.Mode == Machine.OperatingMode.Manual)
+			{
+				machine.SendLine("M5");
+			}
 		}
 
 		private void ButtonFileGoto_Click(object sender, RoutedEventArgs e)

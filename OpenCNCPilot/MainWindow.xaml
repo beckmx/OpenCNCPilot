@@ -268,6 +268,45 @@
                         </StackPanel>
                     </Expander>
                 </Border>
+                <Border Style="{StaticResource stylePanelOut}">
+                    <Expander Header="Slicer" IsExpanded="{util:SettingBinding SlicerExpanderOpen}">
+                        <StackPanel MinWidth="180" Width="200">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Name="ButtonSlicerActivate" Content="Activate Slicer" Style="{StaticResource styleButton}" Click="ButtonSlicerActivate_Click"
+                                        ToolTip="Lay the viewport flat and let you drag a rectangle to select a region of the loaded g-code"/>
+                                <Button Name="ButtonSlicerStop" Content="Stop Selecting" Style="{StaticResource styleButton}" Click="ButtonSlicerStop_Click"
+                                        ToolTip="Re-enable normal camera control so you don't select by accident"/>
+                            </StackPanel>
+                            <TextBlock Name="LabelSlicerStatus" Text="Inactive" Foreground="Gray" Margin="2,0,0,3" TextWrapping="Wrap"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Safe Z (retract)" VerticalAlignment="Center" Margin="2"/>
+                                <TextBox Grid.Row="0" Grid.Column="1" Width="50" VerticalContentAlignment="Center" Margin="2" Text="{util:SettingBinding SlicerSafeZ}"/>
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Segment length (mm)" VerticalAlignment="Center" Margin="2"/>
+                                <TextBox Grid.Row="1" Grid.Column="1" Width="50" VerticalContentAlignment="Center" Margin="2" Text="{util:SettingBinding SlicerSegmentLength}"
+                                         ToolTip="Selection/cut resolution: smaller = more accurate boundary, larger = fewer lines"/>
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Plunge feed (mm/min)" VerticalAlignment="Center" Margin="2"/>
+                                <TextBox Grid.Row="2" Grid.Column="1" Width="50" VerticalContentAlignment="Center" Margin="2" Text="{util:SettingBinding SlicerPlungeFeed}"/>
+                            </Grid>
+                            <TextBox Name="TextBoxSlicerResult" Height="120" Margin="2" IsReadOnly="True"
+                                     FontFamily="Consolas" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                     TextWrapping="NoWrap" Text=""/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Name="ButtonSlicerSave" Content="Save" Style="{StaticResource styleButton}" Click="ButtonSlicerSave_Click"/>
+                                <Button Name="ButtonSlicerLoad" Content="Load into File" Style="{StaticResource styleButton}" Click="ButtonSlicerLoad_Click"
+                                        ToolTip="Load the sliced g-code into the main file view so it can be run"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Expander>
+                </Border>
             </StackPanel>
 
             <StackPanel Orientation="Vertical" HorizontalAlignment="Right" FlowDirection="RightToLeft">
@@ -295,18 +334,30 @@
                             <StackPanel Orientation="Horizontal" Margin="0,-5,0,0">
                                 <Button Content="Home Machine" Style="{StaticResource styleButton}" Click="ButtonMachineHome_Click" Name="ButtonMachineHome"/>
                             </StackPanel>
+                            <CheckBox Name="CheckBoxSpindleControlOnPause" Content="Stop spindle on pause/hold"
+                                      ToolTip="When pausing or holding a job, stop the spindle (M5 / GRBL Toggle Spindle Stop).&#xA;On resume the spindle is turned back on and given a warm-up delay before motion."
+                                      IsChecked="{util:SettingBinding SpindleControlOnPause}" Margin="0,5,0,0"/>
+                            <StackPanel Orientation="Horizontal" Margin="18,2,0,0"
+                                        IsEnabled="{Binding ElementName=CheckBoxSpindleControlOnPause, Path=IsChecked}">
+                                <TextBlock Text="Spindle warm-up (s):" VerticalAlignment="Center"/>
+                                <TextBox Name="TextBoxSpindleWarmup" Text="{util:SettingBinding SpindleWarmupSeconds}"
+                                         VerticalContentAlignment="Center" Width="40" Margin="5,0,0,0"/>
+                            </StackPanel>
                         </StackPanel>
                     </Expander>
                 </Border>
                 <Border Style="{StaticResource stylePanelOut}">
                     <Expander Header="About" IsExpanded="{util:SettingBinding AboutExpanderOpen}">
-                        <StackPanel Margin="10">
+                        <StackPanel Margin="10" FlowDirection="LeftToRight">
                             <TextBlock Text="MJPEG Stream URL:"/>
-                            <TextBox x:Name="UrlInput" Width="400" />
-                            <Button Content="Start Stream" Click="StartStream_Click" Margin="5"/>
+                            <TextBox x:Name="UrlInput" Width="400" Text="{util:SettingBinding StreamURL, UpdateSourceTrigger=PropertyChanged}"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Name="ButtonStartStream" Content="Start Stream" Click="StartStream_Click" Margin="5"/>
+                                <Button Name="ButtonStopStream" Content="Stop Stream" Click="StopStream_Click" Margin="5" IsEnabled="False"/>
+                            </StackPanel>
                             <Image x:Name="VideoStream" Width="640" Height="480"/>
-                            <Button Content="Record Timelapse" Click="StartTimelapse_Click" />
-                            <Button Content="Stop Recording" Click="StopTimelapse_Click" />
+                            <Button Name="ButtonRecordTimelapse" Content="Record Timelapse" Click="StartTimelapse_Click" Margin="5"/>
+                            <Button Name="ButtonStopRecording" Content="Stop Recording" Click="StopTimelapse_Click" Margin="5" Visibility="Collapsed"/>
 
                         </StackPanel>
 
@@ -344,7 +395,8 @@
             <Label Name="LabelStateLimitY" Content="LimitY" FontWeight="ExtraBold" FontSize="40" Foreground="Red" Visibility="Collapsed"/>
             <Label Name="LabelStateLimitZ" Content="LimitZ" FontWeight="ExtraBold" FontSize="40" Foreground="Red" Visibility="Collapsed"/>
         </StackPanel>
-        <h:HelixViewport3D Name="viewport" ShowViewCube="False" Panel.ZIndex="0" PreviewKeyDown="viewport_PreviewKeyDown" Grid.ColumnSpan="2" ZoomAroundMouseDownPoint="true">
+        <h:HelixViewport3D Name="viewport" ShowViewCube="False" Panel.ZIndex="0" PreviewKeyDown="viewport_PreviewKeyDown" Grid.ColumnSpan="2" ZoomAroundMouseDownPoint="true"
+                           PreviewMouseLeftButtonDown="Viewport_SlicerMouseDown" PreviewMouseMove="Viewport_SlicerMouseMove" PreviewMouseLeftButtonUp="Viewport_SlicerMouseUp">
             <h:HelixViewport3D.Camera>
                 <PerspectiveCamera
 					Position="50, -150, 250"
@@ -400,5 +452,14 @@
                 </h:QuadVisual3D.BackMaterial>
             </h:QuadVisual3D>
         </h:HelixViewport3D>
+        <!-- Visual-only overlay for the slicer rubber-band selection. IsHitTestVisible=False so
+             it never blocks the floating panels; drawn above the viewport (same ZIndex, later sibling). -->
+        <Canvas Name="SlicerOverlay" Grid.ColumnSpan="2" Panel.ZIndex="0" IsHitTestVisible="False" Visibility="Collapsed">
+            <Rectangle Name="SlicerSelectionRect" Visibility="Collapsed" Stroke="#FF4788c8" StrokeThickness="1.5" StrokeDashArray="4 2">
+                <Rectangle.Fill>
+                    <SolidColorBrush Color="#FF4788C8" Opacity="0.15"/>
+                </Rectangle.Fill>
+            </Rectangle>
+        </Canvas>
     </Grid>
 </Window>

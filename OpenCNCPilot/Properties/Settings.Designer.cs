@@ -718,5 +718,89 @@ namespace OpenCNCPilot.Properties {
                 this["StreamURL"] = value;
             }
         }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool SpindleControlOnPause {
+            get {
+                return ((bool)(this["SpindleControlOnPause"]));
+            }
+            set {
+                this["SpindleControlOnPause"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("2")]
+        public double SpindleWarmupSeconds {
+            get {
+                return ((double)(this["SpindleWarmupSeconds"]));
+            }
+            set {
+                this["SpindleWarmupSeconds"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("1")]
+        public double ButtonScale {
+            get {
+                return ((double)(this["ButtonScale"]));
+            }
+            set {
+                this["ButtonScale"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("5")]
+        public double SlicerSafeZ {
+            get {
+                return ((double)(this["SlicerSafeZ"]));
+            }
+            set {
+                this["SlicerSafeZ"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("1")]
+        public double SlicerSegmentLength {
+            get {
+                return ((double)(this["SlicerSegmentLength"]));
+            }
+            set {
+                this["SlicerSegmentLength"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("50")]
+        public double SlicerPlungeFeed {
+            get {
+                return ((double)(this["SlicerPlungeFeed"]));
+            }
+            set {
+                this["SlicerPlungeFeed"] = value;
+            }
+        }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool SlicerExpanderOpen {
+            get {
+                return ((bool)(this["SlicerExpanderOpen"]));
+            }
+            set {
+                this["SlicerExpanderOpen"] = value;
+            }
+        }
     }
 }

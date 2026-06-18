@@ -424,6 +424,107 @@ namespace OpenCNCPilot.GCode
 			return new GCodeFile(newToolPath);
 		}
 
+		/// <summary>
+		/// Generates runnable G-code for only the feed motions whose geometry falls
+		/// inside a region. The region test is supplied by the caller (the 3D view maps
+		/// a screen rectangle to this predicate), keeping all view logic out of here.
+		///
+		/// Strategy (segment-and-filter): every feed motion is split into short segments;
+		/// segments whose midpoint is inside the region are kept. Contiguous kept segments
+		/// form a "run". For each run we retract to <paramref name="safeZ"/>, rapid to the
+		/// run start in XY, plunge to the original Z, then reproduce the original feed moves
+		/// (keeping their Z). Rapids and non-motion commands from the source are dropped –
+		/// the travel between runs is regenerated here.
+		/// </summary>
+		public List<string> SliceRegion(Func<Vector3, bool> insideRegion, double segmentLength, double safeZ, double plungeFeed)
+		{
+			if (segmentLength <= 0)
+				segmentLength = 1;
+
+			NumberFormatInfo nfi = new NumberFormatInfo();
+			nfi.NumberDecimalSeparator = ".";
+
+			List<string> gcode = new List<string>() { "G90 G91.1 G21 G17" };
+
+			List<Vector3> run = new List<Vector3>();
+			double runFeed = 0;
+
+			void FlushRun()
+			{
+				if (run.Count < 2)
+				{
+					run.Clear();
+					return;
+				}
+
+				gcode.Add(string.Format(nfi, "G0 Z{0:0.###}", safeZ));
+				gcode.Add(string.Format(nfi, "G0 X{0:0.###} Y{1:0.###}", run[0].X, run[0].Y));
+				gcode.Add(string.Format(nfi, "G1 Z{0:0.###} F{1:0.###}", run[0].Z, plungeFeed));
+
+				if (runFeed > 0)
+					gcode.Add(string.Format(nfi, "F{0:0.###}", runFeed));
+
+				for (int i = 1; i < run.Count; i++)
+					gcode.Add(string.Format(nfi, "G1 X{0:0.###} Y{1:0.###} Z{2:0.###}", run[i].X, run[i].Y, run[i].Z));
+
+				run.Clear();
+			}
+
+			bool Approx(Vector3 a, Vector3 b)
+			{
+				Vector3 d = a - b;
+				return (d.X * d.X + d.Y * d.Y + d.Z * d.Z) < 1e-6;
+			}
+
+			foreach (Command c in Toolpath)
+			{
+				if (!(c is Motion))
+					continue;
+
+				if (c is Line)
+				{
+					Line line = (Line)c;
+					if (line.Rapid || !line.StartValid || line.PositionValid.Any(v => !v))
+					{
+						FlushRun();
+						continue;
+					}
+				}
+
+				Motion m = (Motion)c;
+
+				foreach (Motion seg in m.Split(segmentLength))
+				{
+					Vector3 mid = (seg.Start + seg.End) * 0.5;
+
+					if (insideRegion(mid))
+					{
+						if (run.Count > 0 && Approx(seg.Start, run[run.Count - 1]))
+						{
+							run.Add(seg.End);
+						}
+						else
+						{
+							FlushRun();
+							run.Add(seg.Start);
+							run.Add(seg.End);
+							runFeed = m.Feed;
+						}
+					}
+					else
+					{
+						FlushRun();
+					}
+				}
+			}
+
+			FlushRun();
+
+			gcode.Add(string.Format(nfi, "G0 Z{0:0.###}", safeZ));
+
+			return gcode;
+		}
+
 		public GCodeFile RotateCW()
 		{
 			List<Command> newFile = new List<Command>();

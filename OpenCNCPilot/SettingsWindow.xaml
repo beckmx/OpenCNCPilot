@@ -125,5 +125,19 @@
 				<CheckBox Content="Keep Program End (M2, M30)" HorizontalAlignment="Left" Margin="116,50,0,0" VerticalAlignment="Top" IsChecked="{util:SettingBinding GCodeIncludeMEnd}" ToolTip="Strip M2/M30 from file before sending to machine if not checked. Default is off since these commands reset offsets from G92."/>
 			</Grid>
 		</TabItem>
+
+		<TabItem Header="UI">
+			<StackPanel Margin="12">
+				<TextBlock Text="Button size" FontWeight="Bold" Margin="0,0,0,6"/>
+				<TextBlock Text="Scales all buttons across the app. Useful for touchscreens. Takes effect immediately."
+						   TextWrapping="Wrap" Margin="0,0,0,10" Foreground="Gray"/>
+				<RadioButton x:Name="RadioButtonSizeSmall" GroupName="ButtonSize" Content="Small (default)"
+							 Margin="0,3,0,3" Checked="RadioButtonButtonSize_Checked"/>
+				<RadioButton x:Name="RadioButtonSizeMedium" GroupName="ButtonSize" Content="Medium"
+							 Margin="0,3,0,3" Checked="RadioButtonButtonSize_Checked"/>
+				<RadioButton x:Name="RadioButtonSizeLarge" GroupName="ButtonSize" Content="Large (touch)"
+							 Margin="0,3,0,3" Checked="RadioButtonButtonSize_Checked"/>
+			</StackPanel>
+		</TabItem>
 	</TabControl>
 </Window>

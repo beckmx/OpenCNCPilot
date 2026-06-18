@@ -15,6 +15,11 @@ namespace OpenCNCPilot
 	/// </summary>
 	public partial class SettingsWindow : Window
 	{
+		// Button size presets (LayoutTransform scale applied to styleButton).
+		private const double ButtonScaleSmall = 1.0;
+		private const double ButtonScaleMedium = 1.4;
+		private const double ButtonScaleLarge = 1.9;
+
 		public SettingsWindow()
 		{
 
@@ -23,6 +28,34 @@ namespace OpenCNCPilot
 			ComboBoxSerialPort_DropDownOpened(null, null);
 
 			comboBoxConnectionType.ItemsSource = Enum.GetValues(typeof(ConnectionType)).Cast<ConnectionType>();
+
+			InitButtonSizeSelection();
+		}
+
+		private void InitButtonSizeSelection()
+		{
+			double scale = Properties.Settings.Default.ButtonScale;
+
+			if (scale >= ButtonScaleLarge)
+				RadioButtonSizeLarge.IsChecked = true;
+			else if (scale >= ButtonScaleMedium)
+				RadioButtonSizeMedium.IsChecked = true;
+			else
+				RadioButtonSizeSmall.IsChecked = true;
+		}
+
+		private void RadioButtonButtonSize_Checked(object sender, RoutedEventArgs e)
+		{
+			double scale;
+
+			if (sender == RadioButtonSizeLarge)
+				scale = ButtonScaleLarge;
+			else if (sender == RadioButtonSizeMedium)
+				scale = ButtonScaleMedium;
+			else
+				scale = ButtonScaleSmall;
+
+			Properties.Settings.Default.ButtonScale = scale;
 		}
 
 		private void ComboBoxSerialPort_DropDownOpened(object sender, EventArgs e)
